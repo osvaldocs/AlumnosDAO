@@ -30,12 +30,12 @@ public class StudentDAO implements CRUDDAO<Student> {
             if (rowsInserted > 0) {
                 try ( ResultSet keys = stmt.getGeneratedKeys()) {
                    if (keys.next()) {
-                       int generateId = keys.getInt(1);
-                       obj.setId(generateId);
+                       int generatedId = keys.getInt(1);
+                       obj.setId(generatedId);
                    }
                 }
             }
-            JOptionPane.showMessageDialog(null, "Student added correctly");
+            JOptionPane.showMessageDialog(null, "Student added correctly.");
         } catch (SQLException e) {
             JOptionPane.showMessageDialog(null, "Error adding student: " + e.getMessage() );
         }
@@ -105,18 +105,35 @@ public class StudentDAO implements CRUDDAO<Student> {
         try (Connection connection = DBConnection.getConnection();
             PreparedStatement stmt = connection.prepareStatement(sql)) {
 
-            int rowsInserted = stmt.executeUpdate();
+            stmt.setString(1, obj.getName());
+            stmt.setInt(2, obj.getAge());
+            stmt.setString(3, obj.getClan());
+            stmt.setInt(4, obj.getId());
 
-            
+            int rowsInserted = stmt.executeUpdate();
+            if (rowsInserted > 0) {
+                JOptionPane.showMessageDialog(null, "Student updated correctly.");
+            } else JOptionPane.showMessageDialog(null, "No student found with the given ID.");
 
         } catch (SQLException e) {
             JOptionPane.showMessageDialog(null, ": " + e.getMessage());
         }
-
     }
 
     @Override
     public void delete(int id) {
+        
+        String sql = "DELETE FROM students WHERE id = ?";
+        try (Connection connection = DBConnection.getConnection();
+            PreparedStatement stmt = connection.prepareStatement(sql)) {
+                stmt.setInt(1, id);
+                int rowsDeleted = stmt.executeUpdate();
 
+                if (rowsDeleted > 0) {
+                    JOptionPane.showMessageDialog(null, "Student deleted succesfully.");
+                } else JOptionPane.showMessageDialog(null, "No student was deleted.");
+        } catch (SQLException e) {
+            JOptionPane.showMessageDialog(null, "Error deleting student: " + e.getMessage());
+        }
     }
 }
